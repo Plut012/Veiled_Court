@@ -35,7 +35,7 @@ Needs podman or docker, and an x86-64 CPU with AVX2. The first run downloads the
 
 To share it, put any HTTPS tunnel in front of port 3000, for example `cloudflared tunnel --url http://localhost:3000`.
 
-- **Against a spirit:** choose one, choose a board size and a stone, Begin. On a 4-core machine a spirit takes 4–8 seconds per move; Zhìyǎn (Mantis Shrimp) searches deepest and takes 10–12.
+- **Against a spirit:** choose one, choose a board size and a stone, Begin. On a 4-core machine a spirit takes 4–9 seconds per move; Zhìyǎn (Mantis Shrimp) searches deepest and takes 10–12.
 - **Against a friend:** "play a friend" makes a room link to share. No engine involved.
 - **Pass and play:** click the title.
 
