@@ -340,6 +340,11 @@ body:has(#selection-screen) {
   flex-shrink: 0;
 }
 
+/* the spirit passed: its name line says so, a little brighter */
+#spirit-name.passed {
+  opacity: 0.9;
+}
+
 /* Loading Overlay — zen breathing dot */
 #loading-overlay {
   position: fixed;

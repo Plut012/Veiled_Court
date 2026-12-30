@@ -8,6 +8,7 @@ use tower_http::services::ServeDir;
 
 mod game;
 mod katago;
+mod log;
 mod rooms;
 mod spirits;
 mod state;
@@ -29,8 +30,6 @@ async fn entrance() -> Response {
 
 #[tokio::main]
 async fn main() {
-    println!("Veiled Court — starting server...");
-
     let state = Arc::new(AppState::new());
 
     let app = Router::new()
@@ -54,7 +53,7 @@ async fn main() {
             .await
             .expect("could not bind port 3000"),
     };
-    println!("Server running on http://localhost:3000");
+    log::event("the court is listening · port 3000");
 
     axum::serve(listener, app).await.unwrap();
 }

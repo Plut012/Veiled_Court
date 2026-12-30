@@ -249,7 +249,7 @@ The existing flat HTML files (`go-flow.html`, `2nd_theme.html`) are replaced wit
 
 ## Hosting
 
-One container on any x86-64 machine with AVX2: the Rust server plus KataGo's CPU build (`Dockerfile.cpu`, started by `run-local.sh`). No GPU. The same server relays friend rooms (`src/rooms.rs`), so there is nothing else to deploy. An earlier design ran KataGo on an on-demand GPU pod behind a separate coordinator; it was removed once the spirits' visit counts were sized for a CPU.
+One container on any x86-64 machine with AVX2: the Rust server plus KataGo's CPU build (`Dockerfile`, started by `run.sh`). No GPU. The same server relays friend rooms (`src/rooms.rs`), so there is nothing else to deploy. An earlier design ran KataGo on an on-demand GPU pod behind a separate coordinator; it was removed once the spirits' visit counts were sized for a CPU.
 
 ---
 

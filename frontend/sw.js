@@ -1,4 +1,4 @@
-const CACHE = 'court-v10';
+const CACHE = 'court-v11';
 const ASSETS = [
   '/',
   '/index.html',

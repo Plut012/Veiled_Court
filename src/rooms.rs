@@ -27,6 +27,7 @@ use serde_json::{json, Value};
 use tokio::sync::mpsc;
 use uuid::Uuid;
 
+use crate::log;
 use crate::state::AppState;
 
 const ALPHABET: &[u8] = b"abcdefghjkmnpqrstuvwxyz23456789"; // no i/l/o/0/1
@@ -308,6 +309,7 @@ pub async fn create_room(State(state): State<Arc<AppState>>, body: String) -> Re
     }
     let code = rooms.new_code();
     rooms.rooms.insert(code.clone(), Room::new(size, client_id, seat));
+    log::event(format!("room {} opens · {}×{}", code, size, size));
     Json(json!({"code": code})).into_response()
 }
 
@@ -404,8 +406,16 @@ async fn room_socket(socket: WebSocket, state: Arc<AppState>, code: String, cid:
             break;
         };
         room.last_activity = Instant::now();
+        let was_over = room.result.is_some();
         if let Err(reason) = room.handle(seat, &raw) {
             let _ = tx.send(json!({"type": "error", "reason": reason}).to_string());
+        }
+        if let (false, Some(result)) = (was_over, &room.result) {
+            let how = match result.get("winner").and_then(Value::as_str) {
+                Some(winner) => format!("{} wins by resignation", winner),
+                None => "both passed".to_string(),
+            };
+            log::event(format!("room {} · {} · {} moves", code, how, room.moves.len()));
         }
     }
 

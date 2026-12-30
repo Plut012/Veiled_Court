@@ -20,6 +20,21 @@ pub enum Spirit {
 }
 
 impl Spirit {
+    /// The name the spirit goes by in the court
+    pub fn name(&self) -> &'static str {
+        match self {
+            Spirit::Dragon => "Ryūjin",
+            Spirit::MantisShrimp => "Zhìyǎn",
+            Spirit::Crane => "Tsuru",
+            Spirit::Spider => "Anansi",
+            Spirit::Eagle => "Garuda",
+            Spirit::Lion => "Sekhmet",
+            Spirit::PrayingMantis => "Cǎotáng",
+            Spirit::Jaguar => "Balam",
+            Spirit::Crow => "Morrígan",
+        }
+    }
+
     /// Minimum time a spirit takes before answering a move — the pause is part
     /// of its character. KataGo's own search time counts toward it.
     pub fn min_think_time(&self) -> std::time::Duration {

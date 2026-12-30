@@ -182,11 +182,25 @@ class GameClient {
       boardRenderer.setBoard(msg.board);
 
       // Update last move indicator
-      if (msg.last_move) {
+      const passed = (msg.last_move || '').toLowerCase() === 'pass';
+      if (passed) {
+        boardRenderer.lastMove = null;
+        boardRenderer.draw();
+      } else if (msg.last_move) {
         const coord = this.parseCoord(msg.last_move);
         if (coord) {
           boardRenderer.setLastMove(coord.x, coord.y);
         }
+      }
+
+      // Say so when the spirit passes: the player may pass too, which ends the game
+      const nameEl = document.getElementById('spirit-name');
+      if (nameEl) {
+        if (!nameEl.dataset.name) nameEl.dataset.name = nameEl.textContent;
+        const mover = (msg.move_number || 0) % 2 === 1 ? 'black' : 'white';
+        const spiritPassed = passed && mover !== this.playerColor;
+        nameEl.textContent = spiritPassed ? `${nameEl.dataset.name} passes` : nameEl.dataset.name;
+        nameEl.classList.toggle('passed', spiritPassed);
       }
 
       // Update move counter
@@ -250,7 +264,7 @@ class GameClient {
       const secondary = getComputedStyle(document.body).getPropertyValue('--board-secondary').trim();
 
       gameOverDiv.innerHTML = `
-        <div id="game-over-text">${msg.winner} wins</div>
+        <div id="game-over-text">${this.resultText(msg)}</div>
         <div id="game-over-buttons">
           <button id="review-btn">Review</button>
           <button id="new-game-btn">New Game</button>
@@ -268,6 +282,16 @@ class GameClient {
         window.location.href = '/';
       });
     }
+  }
+
+  // "White wins by 12.5" after two passes, "White wins" after a resignation
+  resultText(msg) {
+    if (msg.reason === 'passes') {
+      if (msg.margin == null) return 'Both passed';
+      if (!msg.winner) return 'A drawn game';
+      return `${msg.winner} wins by ${msg.margin}`;
+    }
+    return `${msg.winner} wins`;
   }
 
   handleReviewReady(msg) {

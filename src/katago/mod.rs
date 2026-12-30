@@ -8,6 +8,55 @@ pub mod analysis;
 pub mod jaguar;
 pub mod crow;
 
+fn color_name(color: Color) -> &'static str {
+    match color {
+        Color::Black => "black",
+        Color::White => "white",
+    }
+}
+
+/// Whether a line of KataGo's stderr reports a problem (as opposed to startup narration)
+fn is_problem(line: &str) -> bool {
+    let lower = line.to_lowercase();
+    ["warning", "error", "terminate", "what()", "exception", "failed"]
+        .iter()
+        .any(|word| lower.contains(word))
+}
+
+/// What the engine did on its turn
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BotMove {
+    Play(Position),
+    Pass,
+    Resign,
+}
+
+/// The result of a game scored after both players passed
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FinalScore {
+    /// None for a drawn game
+    pub winner: Option<Color>,
+    pub margin: f64,
+}
+
+impl FinalScore {
+    /// Parse a GTP final_score answer: "B+3.5", "W+12", or "0" for a draw
+    pub fn parse(response: &str) -> Option<Self> {
+        let response = response.trim();
+        if response == "0" || response.eq_ignore_ascii_case("draw") {
+            return Some(Self { winner: None, margin: 0.0 });
+        }
+        let (side, margin) = response.split_once('+')?;
+        let winner = match side.to_ascii_uppercase().as_str() {
+            "B" => Color::Black,
+            "W" => Color::White,
+            _ => return None,
+        };
+        let margin: f64 = margin.parse().ok()?;
+        (margin.is_finite() && margin >= 0.0).then_some(Self { winner: Some(winner), margin })
+    }
+}
+
 /// KataGo process for GTP (Go Text Protocol) mode
 pub struct KataGoProcess {
     process: Child,
@@ -87,12 +136,14 @@ impl KataGoProcess {
             .take()
             .ok_or("Failed to open KataGo stderr")?;
 
-        // Log KataGo stderr in background so errors are visible
+        // KataGo narrates its startup on stderr. Keep the court's log to what
+        // matters: pass on only the lines that report a problem.
         std::thread::spawn(move || {
             let reader = BufReader::new(stderr);
             for line in reader.lines() {
                 match line {
-                    Ok(l) => eprintln!("[KataGo] {}", l),
+                    Ok(l) if is_problem(&l) => crate::log::trouble(format!("katago: {}", l.trim())),
+                    Ok(_) => {}
                     Err(_) => break,
                 }
             }
@@ -172,37 +223,41 @@ impl KataGoProcess {
 
     /// Play a move on the board
     pub fn play(&mut self, color: Color, position: Position, board_size: usize) -> Result<(), String> {
-        let color_str = match color {
-            Color::Black => "black",
-            Color::White => "white",
-        };
         let gtp_coord = Self::position_to_gtp(position, board_size);
-        self.send_command(&format!("play {} {}", color_str, gtp_coord))?;
+        self.send_command(&format!("play {} {}", color_name(color), gtp_coord))?;
+        Ok(())
+    }
+
+    /// Tell KataGo that a player passed
+    pub fn play_pass(&mut self, color: Color) -> Result<(), String> {
+        self.send_command(&format!("play {} pass", color_name(color)))?;
         Ok(())
     }
 
     /// Generate a move for the specified color
-    pub fn genmove(&mut self, color: Color, board_size: usize) -> Result<Position, String> {
-        let color_str = match color {
-            Color::Black => "black",
-            Color::White => "white",
-        };
-        let response = self.send_command(&format!("genmove {}", color_str))?;
-
-        if response.to_lowercase() == "pass" {
-            return Err("KataGo passed".to_string());
+    pub fn genmove(&mut self, color: Color, board_size: usize) -> Result<BotMove, String> {
+        let response = self.send_command(&format!("genmove {}", color_name(color)))?;
+        match response.to_lowercase().as_str() {
+            "pass" => Ok(BotMove::Pass),
+            "resign" => Ok(BotMove::Resign),
+            _ => Self::parse_gtp_move(&response, board_size).map(BotMove::Play),
         }
-
-        Self::parse_gtp_move(&response, board_size)
     }
 
     /// Generate a move for the specified color with a custom visit count
-    pub fn genmove_with_visits(&mut self, color: Color, visits: u32, board_size: usize) -> Result<Position, String> {
+    pub fn genmove_with_visits(&mut self, color: Color, visits: u32, board_size: usize) -> Result<BotMove, String> {
         // First, set the visit count using kata-set-param
         self.send_command(&format!("kata-set-param maxVisits {}", visits))?;
 
         // Then generate the move
         self.genmove(color, board_size)
+    }
+
+    /// Score the finished game. KataGo judges which stones are dead, so the
+    /// players do not have to capture everything before passing.
+    pub fn final_score(&mut self) -> Result<FinalScore, String> {
+        let response = self.send_command("final_score")?;
+        FinalScore::parse(&response).ok_or_else(|| format!("Unreadable final score: {}", response))
     }
 
     /// Convert position to GTP coordinate (e.g., (3, 3) -> "D16" for 19x19 board)
@@ -280,6 +335,28 @@ mod tests {
 
         // Test pass
         assert!(KataGoProcess::parse_gtp_move("pass", 19).is_err());
+    }
+
+    #[test]
+    fn test_only_problems_reach_the_log() {
+        assert!(!is_problem("KataGo v1.16.4"));
+        assert!(!is_problem("Loaded model nets/kata1-b18c384nbt.bin.gz"));
+        assert!(!is_problem("GTP ready, beginning main protocol loop"));
+        assert!(is_problem("WARNING: Config had unused keys!"));
+        assert!(is_problem("terminate called after throwing an instance of 'IOError'"));
+        assert!(is_problem("  what():  Key 'winLossUtilityFactor' must be in the range 0 to 1"));
+    }
+
+    #[test]
+    fn test_final_score_parsing() {
+        assert_eq!(FinalScore::parse("B+3.5"), Some(FinalScore { winner: Some(Color::Black), margin: 3.5 }));
+        assert_eq!(FinalScore::parse("W+12"), Some(FinalScore { winner: Some(Color::White), margin: 12.0 }));
+        assert_eq!(FinalScore::parse(" w+0.5 "), Some(FinalScore { winner: Some(Color::White), margin: 0.5 }));
+        assert_eq!(FinalScore::parse("0"), Some(FinalScore { winner: None, margin: 0.0 }));
+        assert_eq!(FinalScore::parse("B+R"), None);
+        assert_eq!(FinalScore::parse("X+3"), None);
+        assert_eq!(FinalScore::parse("B+-2"), None);
+        assert_eq!(FinalScore::parse(""), None);
     }
 
     #[test]

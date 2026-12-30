@@ -119,13 +119,20 @@ while IFS= read -r line; do
             if [ "$coord" != "pass" ]; then
                 OCCUPIED_POINTS[$coord]="$color"
                 log "Play: $color $coord"
+                LAST_WAS_PASS=0
+            else
+                LAST_WAS_PASS=1
             fi
             gtp_response "="
             ;;
 
         genmove)
-            # Generate a random legal move
-            move=$(generate_random_move)
+            # Answer a pass with a pass (so a game can be ended); otherwise a random legal move
+            if [ "${LAST_WAS_PASS:-0}" = "1" ]; then
+                move="pass"
+            else
+                move=$(generate_random_move)
+            fi
 
             if [ "$move" != "pass" ]; then
                 OCCUPIED_POINTS[$move]="black"
@@ -133,6 +140,10 @@ while IFS= read -r line; do
 
             log "Generated move: $move"
             gtp_response "=" "$move"
+            ;;
+
+        final_score)
+            gtp_response "=" "W+7.5"
             ;;
 
         showboard)

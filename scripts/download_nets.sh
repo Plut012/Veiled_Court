@@ -1,6 +1,6 @@
 #!/bin/bash
 # Download KataGo neural networks into nets/ (skips files already present).
-# Used by run-local.sh.
+# Used by run.sh.
 #
 #   standard net  kata1-b18c384nbt — strong and small enough to search on a CPU
 #   human net     b18c384nbt-humanv0 — plays like people of a given rank or era
@@ -20,8 +20,8 @@ is_gzip() { [ -s "$1" ] && [ "$(head -c2 "$1" | od -An -tx1 | tr -d ' ')" = "1f8
 
 fetch() { # fetch <file> <url> <label>
     is_gzip "$1" && return 0
-    echo "── downloading $3 (~100MB, one time)..."
-    curl -fL -o "$1" "$2" || true
+    echo "      $3 (about 100MB)"
+    curl -fL --progress-bar -o "$1" "$2" || true
     is_gzip "$1" || { rm -f "$1"; echo "error: could not download $3 from $2 — download it manually to $1" >&2; exit 1; }
 }
 

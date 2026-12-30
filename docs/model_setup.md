@@ -60,7 +60,7 @@ Notes on intent:
 
 ## Tuning for your machine
 
-The visit counts are sized for a 4-core CPU. Measured on a 4-core 2.3 GHz cloud machine with both nets above, the human-style spirits answer in 4–9 seconds and Mantis Shrimp in 10–12; the first move of a game is the slowest, and a browser on the same machine slows it a little. Each spirit also has a minimum pause (`min_think_time` in `src/spirits/mod.rs`).
+The visit counts are sized for a 4-core CPU. Measured on a 4-core 2.3 GHz cloud machine with both nets above, the human-style spirits answer in roughly 4–10 seconds and Mantis Shrimp in 10–12; the first move of a game is the slowest, and a browser on the same machine slows it a little. Each spirit also has a minimum pause (`min_think_time` in `src/spirits/mod.rs`).
 
 - More cores: raise `numSearchThreads` to match, then raise `maxVisits`.
 - Keep the human-style spirits at 30–40 visits or more: below that the search has too few evaluations to filter human moves.

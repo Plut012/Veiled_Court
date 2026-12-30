@@ -1,6 +1,6 @@
 # Veiled Court - the game server image
 # Rust server + KataGo's Eigen (CPU/AVX2) build. Needs an x86-64 CPU with AVX2.
-# Nets are NOT baked in — mount ./nets at /app/models (see run-local.sh).
+# Nets are NOT baked in — mount ./nets at /app/models (see run.sh).
 
 # --- Builder stage ---
 FROM docker.io/library/rust:1.87-bookworm AS builder

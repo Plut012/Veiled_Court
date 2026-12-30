@@ -26,22 +26,45 @@ One server, one container, no GPU.
 
 ## Play
 
-Needs podman or docker, and an x86-64 CPU with AVX2. The first run downloads the two nets (~200MB):
+Needs podman or docker, and an x86-64 CPU with AVX2.
 
 ```bash
-./run-local.sh
-# http://localhost:3000
+./run.sh
 ```
 
-To share it, put any HTTPS tunnel in front of port 3000, for example `cloudflared tunnel --url http://localhost:3000`.
+It gathers the two nets on the first run (~200MB), builds, and shows the link:
 
-- **Against a spirit:** choose one, choose a board size and a stone, Begin. On a 4-core machine a spirit takes 4–9 seconds per move; Zhìyǎn (Mantis Shrimp) searches deepest and takes 10–12.
-- **Against a friend:** "play a friend" makes a room link to share. No engine involved.
+```
+  ❖  V E I L E D   C O U R T
+
+  · the nets are here
+  · building what changed…
+  · built in 4s
+
+  ✦ the court is open   →   http://localhost:3000
+
+  ctrl+c closes the court
+
+  ◦ Garuda takes the board · 19×19 · you play black
+      1  you      Q16
+      2  Garuda   D4      4.2s
+```
+
+| | |
+|---|---|
+| `./run.sh` | open the court and follow its log; ctrl+c closes it |
+| `./run.sh -d` | leave it running in the background |
+| `./run.sh stop` | close a court left running |
+| `PORT=8080 ./run.sh` | serve on another port |
+| `MOCK=1 ./run.sh` | random-move engine: instant, no nets, no review |
+
+To share it, put any HTTPS tunnel in front of the port, for example `cloudflared tunnel --url http://localhost:3000`.
+
+- **Against a spirit:** choose one, choose a board size and a stone, Begin. On a 4-core machine a spirit takes roughly 4–10 seconds per move; Zhìyǎn (Mantis Shrimp) searches deepest and takes 10–12. The game ends when both sides pass in a row, and KataGo scores the board, so dead stones need not be captured first. If you pass and the spirit still sees something to gain, it plays on. Resigning ends it at once.
+- **Against a friend:** "play a friend" makes a room link to share. No engine involved; count the territory together.
 - **Pass and play:** click the title.
 
 One bot game runs at a time: starting a new one ends the game in progress.
-
-`MOCK=1 ./run-local.sh` swaps KataGo for an instant random-move engine and needs no nets.
 
 ## Tuning
 
