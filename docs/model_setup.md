@@ -37,14 +37,14 @@ Five spirits take their style from the human net, with KataGo's search keeping t
 
 | Spirit | Profile | Visits | Temperature early → late | Win / score weight | Noise |
 |---|---|---|---|---|---|
-| 🕊️ Crane — The Classicist | pros of 1955 | 80 | 0.50 → 0.20 | 1.0 / 0.3 | no |
-| 🐉 Dragon — Living Go | pros of 1960 | 80 | 0.70 → 0.25 | 1.0 / 0.3 | no |
-| 🦅 Eagle — The Moyo Artist | pros of 1980 | 80 | 0.70 → 0.25 | 1.0 / 0.1 | no |
-| 🦁 Lion — The Territorial Builder | pros of 1975 | 60 | 0.50 → 0.20 | 0.3 / 1.0 | no |
+| 🕊️ Crane — The Classicist | pros of 1955 | 60 | 0.50 → 0.20 | 1.0 / 0.3 | no |
+| 🐉 Dragon — Living Go | pros of 1960 | 60 | 0.70 → 0.25 | 1.0 / 0.3 | no |
+| 🦅 Eagle — The Moyo Artist | pros of 1980 | 60 | 0.70 → 0.25 | 1.0 / 0.1 | no |
+| 🦁 Lion — The Territorial Builder | pros of 1975 | 50 | 0.50 → 0.20 | 0.3 / 1.0 | no |
 | 🕷️ Spider — The Trickster | 5 dan, pre-AI | 40 | 0.85 → 0.50 | 1.0 / 0.3 | yes |
-| 🦐 Mantis Shrimp — The AI Disciple | none | 200 | 0.50 → 0.10 | 1.0 / 0.1 | no |
-| 🦗 Praying Mantis — The Blood Warrior | none | 100 | 0.80 → 0.20 | 1.0 / 0.05 | yes |
-| 🐦‍⬛ Crow — The Ko Monster | none | 100 | 1.00 → 0.30 | 1.0 / 0.2 | yes |
+| 🦐 Mantis Shrimp — The AI Disciple | none | 150 | 0.50 → 0.10 | 1.0 / 0.1 | no |
+| 🦗 Praying Mantis — The Blood Warrior | none | 80 | 0.80 → 0.20 | 1.0 / 0.05 | yes |
+| 🐦‍⬛ Crow — The Ko Monster | none | 80 | 1.00 → 0.30 | 1.0 / 0.2 | yes |
 | 🐆 Jaguar — The Endgame Assassin | none | 40 → 400 | 1.20 → 0.10 | 1.0 / 1.0 | no |
 
 Notes on intent:
@@ -60,11 +60,11 @@ Notes on intent:
 
 ## Tuning for your machine
 
-The visit counts are sized for a 4-core CPU, where the human-style spirits answer in 3–5 seconds and Mantis Shrimp in about 10 (measured with a 20-block standard net; each spirit also has a minimum pause, see `min_think_time` in `src/spirits/mod.rs`).
+The visit counts are sized for a 4-core CPU. Measured on a 4-core 2.3 GHz cloud machine with both nets above, the human-style spirits answer in 4–8 seconds and Mantis Shrimp in 10–12; the first move of a game is the slowest. Each spirit also has a minimum pause (`min_think_time` in `src/spirits/mod.rs`).
 
 - More cores: raise `numSearchThreads` to match, then raise `maxVisits`.
 - Keep the human-style spirits at 30–40 visits or more: below that the search has too few evaluations to filter human moves.
-- Post-game review (`configs/analysis.cfg`) analyses every position of the game in one batch at 8 visits each — about a minute for a 180-move game. Raise it for a sharper "best move".
+- Post-game review (`configs/analysis.cfg`) analyses every position of the game in one batch at 4 visits each — about 55 seconds for a 180-move game on that machine. Raise it for a sharper "best move".
 - Every spirit is still far stronger than a casual player. Strength is not yet a separate setting; the levers for it are the human net's rank profiles (`rank_15k` … `rank_9d`) and a larger `humanSLChosenMovePiklLambda`.
 
 Memory: about 1.1 GB with both nets loaded for one game.
