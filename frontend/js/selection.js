@@ -126,8 +126,7 @@ function startGame() {
   sessionStorage.setItem('playerColor', playerColor);
   sessionStorage.setItem('boardSize', boardSize);
 
-  // Encode game config as URL params; the summon screen wakes the pod
-  // and forwards them to the game page
+  // The game page reads its config from URL params
   const params = new URLSearchParams({
     spirit: selectedSpirit,
     theme: selectedTheme,
@@ -135,7 +134,7 @@ function startGame() {
     size: boardSize,
   });
 
-  window.location.href = '/loading.html?' + params;
+  window.location.href = '/game.html?' + params;
 }
 
 // Load theme script for hover previews

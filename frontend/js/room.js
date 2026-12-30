@@ -1,5 +1,5 @@
 // Friend rooms: create a room from the selection screen, play in room.html
-// Rules come from rules.js (goEngine); the coordinator only relays moves.
+// Rules come from rules.js (goEngine); the server only relays moves.
 
 const CLIENT_ID_KEY = 'court-client-id';
 let memoryClientId = null;

@@ -1,18 +1,16 @@
 use axum::{
+    response::{Html, IntoResponse, Response},
+    routing::{get, post},
     Router,
-    routing::get,
-    extract::State,
-    response::Json,
 };
-use tower_http::services::ServeDir;
-use serde_json::json;
 use std::{net::SocketAddr, sync::Arc};
+use tower_http::services::ServeDir;
 
 mod game;
 mod katago;
+mod rooms;
 mod spirits;
 mod state;
-mod watchdog;
 mod ws;
 
 use state::AppState;
@@ -21,38 +19,42 @@ async fn health() -> &'static str {
     "ok"
 }
 
-async fn activity(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
-    let ts = state.last_activity_ts();
-    let now = chrono::Utc::now().timestamp();
-    Json(json!({
-        "last_activity": ts,
-        "idle_seconds": now - ts
-    }))
+/// The veil: "touch to enter", then on to the selection screen
+async fn entrance() -> Response {
+    match tokio::fs::read_to_string("frontend/entrance.html").await {
+        Ok(page) => Html(page).into_response(),
+        Err(_) => Html("<h1>Veiled Court</h1><p>Frontend not found</p>").into_response(),
+    }
 }
 
 #[tokio::main]
 async fn main() {
     println!("Veiled Court — starting server...");
 
-    // Initialize shared state
     let state = Arc::new(AppState::new());
 
-    // On RunPod: stop the pod after IDLE_TIMEOUT without WebSocket activity
-    watchdog::spawn(state.clone());
-
     let app = Router::new()
+        .route("/", get(entrance))
         .route("/ws", get(ws::handler))
         .route("/health", get(health))
-        .route("/activity", get(activity))
-        .nest_service("/", ServeDir::new("frontend"))
+        .route("/room", post(rooms::create_room))
+        .route("/room/:code", get(rooms::room_page))
+        .route("/room/:code/ws", get(rooms::room_ws))
+        .fallback_service(ServeDir::new("frontend"))
         .with_state(state);
 
     // Bind dual-stack ([::] accepts IPv4 too on Linux) so localhost works over
-    // both v4 and v6 — rootless podman's pasta forwards ::1 into the container
-    let addr: SocketAddr = "[::]:3000".parse().unwrap();
+    // both v4 and v6 — rootless podman's pasta forwards ::1 into the container.
+    // Fall back to IPv4 alone on hosts without IPv6.
+    let dual_stack: SocketAddr = "[::]:3000".parse().unwrap();
+    let ipv4_only: SocketAddr = "0.0.0.0:3000".parse().unwrap();
+    let listener = match tokio::net::TcpListener::bind(dual_stack).await {
+        Ok(listener) => listener,
+        Err(_) => tokio::net::TcpListener::bind(ipv4_only)
+            .await
+            .expect("could not bind port 3000"),
+    };
     println!("Server running on http://localhost:3000");
-    println!("WebSocket endpoint: ws://localhost:3000/ws");
 
-    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }

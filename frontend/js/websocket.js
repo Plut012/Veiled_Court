@@ -14,19 +14,8 @@ class GameClient {
     this.maxReconnectAttempts = 5;
   }
 
-  // The game server: the GPU pod passed as ?pod=<url> by the summon screen,
-  // or this page's own host when the Rust server serves the frontend (run-local.sh).
+  // The game server is the host that served this page
   wsUrl() {
-    const pod = new URLSearchParams(window.location.search).get('pod');
-    if (pod) {
-      try {
-        const url = new URL(pod);
-        if (url.protocol === 'https:') return `wss://${url.host}/ws`;
-        if (url.protocol === 'http:') return `ws://${url.host}/ws`;
-      } catch (e) {
-        console.warn('Ignoring invalid pod URL:', pod);
-      }
-    }
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     return `${protocol}//${window.location.host}/ws`;
   }
@@ -338,7 +327,7 @@ class GameClient {
     alert(message);
   }
 
-  // The game server is gone (the pod stopped itself while idle) — say so
+  // The game server is gone (it was stopped or restarted) — say so
   // calmly and offer the way back instead of leaving a dead page.
   showWithdrawn() {
     if (document.getElementById('withdrawn')) return;

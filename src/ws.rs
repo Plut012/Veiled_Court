@@ -73,16 +73,12 @@ pub async fn handler(ws: WebSocketUpgrade, State(state): State<Arc<AppState>>) -
 /// Handle individual WebSocket connection
 async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
     println!("WebSocket connection established");
-    state.touch();
 
     let (mut sender, mut receiver) = socket.split();
 
     // Handle incoming messages
     while let Some(Ok(msg)) = receiver.next().await {
-        // Only game messages count as activity — protocol pings from proxies
-        // must not keep an untouched tab's pod alive past the idle timeout
         if let Message::Text(text) = msg {
-            state.touch();
             let responses = handle_message(&state, &text, &mut sender).await;
 
             // Send all responses
@@ -92,9 +88,6 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
                     return;
                 }
             }
-            // Touch again after replying: bot moves and reviews can take a
-            // while, and the idle clock should start from when we went quiet
-            state.touch();
         }
     }
 

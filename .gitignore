@@ -15,7 +15,6 @@ logs/
 # Environment files
 .env
 .env.local
-.runpod.env
 
 # Docker volumes
 volumes/

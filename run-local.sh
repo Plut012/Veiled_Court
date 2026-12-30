@@ -1,13 +1,12 @@
 #!/bin/bash
 # ──────────────────────────────────────
-#  Veiled Court — local CPU run (podman/docker)
+#  Veiled Court — run the court (podman/docker)
 #
 #  One command: ./run-local.sh
-#  Builds the CPU image, downloads nets if missing, runs on :3000.
+#  Builds the image, downloads nets if missing, runs on :3000.
 #
 #  Options (env vars):
 #    MOCK=1        use mock engine (instant random moves, no nets needed)
-#    CONFIGS=prod  use full-strength configs (slow on CPU; default: dev)
 # ──────────────────────────────────────
 
 set -euo pipefail
@@ -44,10 +43,6 @@ if [ "${MOCK:-0}" = "1" ]; then
     RUN_ARGS+=(-e KATAGO_BINARY=/app/scripts/mock_katago.sh -e KATAGO_MODEL=/app/kitsune)
 else
     RUN_ARGS+=(-v "$(pwd)/nets:/app/models:ro,Z")
-fi
-
-if [ "${CONFIGS:-dev}" = "prod" ]; then
-    RUN_ARGS+=(-e KITSUNE_CONFIG_DIR=/app/configs)
 fi
 
 $ENGINE run "${RUN_ARGS[@]}" "$IMAGE" >/dev/null

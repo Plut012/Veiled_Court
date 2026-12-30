@@ -164,13 +164,13 @@ The visit count ramps dynamically based on move number:
 ```python
 def get_jaguar_visits(move_number: int) -> int:
     if move_number < 40:
-        return 500      # opening — casual, approachable
+        return 40       # opening — casual, approachable
     elif move_number < 80:
-        return 2000     # midgame — slightly more present
+        return 80       # midgame — slightly more present
     elif move_number < 120:
-        return 8000     # late midgame — the shift begins
+        return 200      # late midgame — the shift begins
     else:
-        return 20000    # endgame — transformation complete
+        return 400      # endgame — transformation complete
 ```
 
 This is implemented by overriding the `maxVisits` GTP parameter before each `genmove` call rather than in the static config file.
@@ -249,7 +249,7 @@ The existing flat HTML files (`go-flow.html`, `2nd_theme.html`) are replaced wit
 
 ## Hosting
 
-Superseded — see [`deploy-review.md`](deploy-review.md) for the current deployment (coordinator + on-demand RunPod GPU pod).
+One container on any x86-64 machine with AVX2: the Rust server plus KataGo's CPU build (`Dockerfile.cpu`, started by `run-local.sh`). No GPU. The same server relays friend rooms (`src/rooms.rs`), so there is nothing else to deploy. An earlier design ran KataGo on an on-demand GPU pod behind a separate coordinator; it was removed once the spirits' visit counts were sized for a CPU.
 
 ---
 

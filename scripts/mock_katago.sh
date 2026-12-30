@@ -1,6 +1,6 @@
 #!/bin/bash
 # Mock KataGo - GTP-speaking fake for laptop development
-# Responds to basic GTP commands without needing GPU or neural networks
+# Responds to basic GTP commands without needing neural networks
 
 set -e
 
@@ -64,7 +64,7 @@ log() {
     echo "[MOCK_KATAGO] $*" >&2
 }
 
-log "Mock KataGo started (no GPU, random moves)"
+log "Mock KataGo started (random moves)"
 log "Board size: ${BOARD_SIZE}x${BOARD_SIZE}"
 
 # Main GTP command loop

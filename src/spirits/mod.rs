@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Directory holding KataGo configs
-/// Checks KITSUNE_CONFIG_DIR env var first (for dev mode), falls back to "configs/"
+/// Checks KITSUNE_CONFIG_DIR env var first, falls back to "configs/"
 pub fn config_dir() -> String {
     std::env::var("KITSUNE_CONFIG_DIR").unwrap_or_else(|_| "configs".to_string())
 }

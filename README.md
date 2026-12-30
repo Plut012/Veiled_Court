@@ -18,40 +18,39 @@ Play Go against nine spirits, each with a different philosophy and playing style
 
 ## Stack
 
-- **Game server:** Rust + Axum + KataGo, on an on-demand RunPod GPU pod (stops itself when idle)
-- **Coordinator:** Python FastAPI — serves the frontend, summons the pod (password), hosts friend rooms
-- **Frontend:** Vanilla HTML/CSS/JS, canvas board renderer
+One server, one container, no GPU.
 
-How it fits together: [`docs/deploy-review.md`](docs/deploy-review.md).
+- **Server:** Rust + Axum. Serves the frontend, runs bot games over a WebSocket, and relays friend rooms.
+- **Engine:** KataGo's CPU build, one process per bot game, with two nets: a standard net and the human-style net that gives five of the spirits their era.
+- **Frontend:** Vanilla HTML/CSS/JS, canvas board renderer.
 
-## Play — coordinator + RunPod GPU
+## Play
 
-Needs `.env` with `RUNPOD_API_KEY=...` and `COURT_PASSWORD=...`:
-
-```bash
-./scripts/run-coordinator.sh                     # http://localhost:8000
-cloudflared tunnel --url http://localhost:8000   # optional: public HTTPS link to share
-```
-
-Bot games ask for the password and wake the GPU pod (~1–3 min cold). "Play a friend" makes a shareable room link and needs no GPU.
-
-## Run everything locally (no GPU)
-
-Builds a CPU container (podman or docker), downloads nets on first run (~600MB), serves on port 3000:
+Needs podman or docker, and an x86-64 CPU with AVX2. The first run downloads the two nets (~200MB):
 
 ```bash
 ./run-local.sh
 # http://localhost:3000
 ```
 
-Uses KataGo's Eigen/AVX2 CPU build with the lightweight `configs-dev` visit counts (~3s/move). Options: `MOCK=1 ./run-local.sh` (instant random-move engine, no nets), `CONFIGS=prod ./run-local.sh` (full-strength search — slow on CPU).
+To share it, put any HTTPS tunnel in front of port 3000, for example `cloudflared tunnel --url http://localhost:3000`.
 
-## Update the GPU pod image
+- **Against a spirit:** choose one, choose a board size and a stone, Begin. A spirit takes a few seconds per move on a 4-core machine; Zhìyǎn (Mantis Shrimp) searches deepest and takes longest.
+- **Against a friend:** "play a friend" makes a room link to share. No engine involved.
+- **Pass and play:** click the title.
 
-Only needed when `src/` or `configs/` change:
+One bot game runs at a time: starting a new one ends the game in progress.
+
+`MOCK=1 ./run-local.sh` swaps KataGo for an instant random-move engine and needs no nets.
+
+## Tuning
+
+Each spirit is a file in [`configs/`](configs/). `maxVisits` is how hard it searches (and how long it takes); `numSearchThreads` should match the machine's core count. See [`docs/model_setup.md`](docs/model_setup.md).
+
+## Tests
 
 ```bash
-./scripts/runpod-push.sh   # build + push ghcr.io image; then terminate the old pod once
+cargo test
 ```
 
 ## Docs

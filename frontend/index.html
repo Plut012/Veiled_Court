@@ -14,14 +14,12 @@
   <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/board.css">
   <link rel="stylesheet" href="css/room.css">
-  <link rel="stylesheet" href="css/summon.css">
   <link rel="stylesheet" href="css/ornament.css">
 </head>
 <body>
   <div id="selection-screen">
-    <!-- Title between two sconces (summon.js): touch a flame to wake the court,
-         twice to let it rest. Flames only appear when a coordinator answers. -->
-    <header id="summon">
+    <!-- Title between two sconces -->
+    <header id="court-title">
       <svg width="0" height="0" aria-hidden="true" style="position:absolute">
         <symbol id="sconce-art" viewBox="0 0 60 120">
           <!-- arch: an ogee rising to a finial, waisting in, curling out at the foot -->
@@ -41,27 +39,12 @@
       </svg>
       <div class="sconce">
         <svg class="sconce-art" aria-hidden="true"><use href="#sconce-art"/></svg>
-        <button class="summon-flame" aria-label="summon the spirit">
-          <span class="candle-halo"></span>
-          <span class="candle-smoke"><i></i><i></i><i></i></span>
-          <span class="candle-flame"></span>
-          <span class="candle-wick"></span>
-        </button>
       </div>
       <h1>The Court</h1>
       <div class="sconce mirror">
         <svg class="sconce-art" aria-hidden="true"><use href="#sconce-art"/></svg>
-        <button class="summon-flame" aria-label="summon the spirit">
-          <span class="candle-halo"></span>
-          <span class="candle-smoke"><i></i><i></i><i></i></span>
-          <span class="candle-flame"></span>
-          <span class="candle-wick"></span>
-        </button>
       </div>
     </header>
-    <form id="summon-word" hidden autocomplete="off">
-      <input type="password" placeholder="speak the word" aria-label="the word" enterkeyhint="go">
-    </form>
 
     <div id="spirit-grid">
       <div class="spirit-card" data-spirit="crane" data-theme="theme-crane">
@@ -153,7 +136,6 @@
 
   <script src="js/selection.js"></script>
   <script src="js/room.js"></script>
-  <script src="js/summon.js"></script>
   <script src="js/ornament.js"></script>
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
 </body>

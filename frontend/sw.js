@@ -1,10 +1,9 @@
-const CACHE = 'court-v9';
+const CACHE = 'court-v10';
 const ASSETS = [
   '/',
   '/index.html',
   '/local.html',
   '/game.html',
-  '/loading.html',
   '/review.html',
   '/css/review.css',
   '/js/review.js',
@@ -17,12 +16,8 @@ const ASSETS = [
   '/room.html',
   '/css/room.css',
   '/js/room.js',
-  '/css/summon.css',
-  '/js/summon.js',
-  '/css/presence.css',
   '/css/ornament.css',
   '/js/ornament.js',
-  '/js/presence.js',
   '/js/game.js',
   '/js/websocket.js',
   '/js/theme.js',
@@ -54,10 +49,10 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  // Only same-origin GETs: let WebSockets, the pod, /summon and /status pass through
+  // Only same-origin GETs: let WebSockets and room creation pass through
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (url.pathname === '/ws' || url.pathname === '/status') return;
+  if (url.pathname === '/ws') return;
 
   // Network first, so HTML/JS are never stale; the cache is only an offline fallback
   e.respondWith(
