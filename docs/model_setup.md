@@ -18,10 +18,12 @@ katago gtp -model kata1-b28c512nbt.gz -human-model b18c384nbt-humanv0.bin.gz -co
 |---|---|
 | `maxVisits` | Depth of MCTS search — primary strength dial |
 | `humanSLProfile` | Rank (25k → 9d) and era (1800 → present) to imitate |
+| `humanSLChosenMoveProp` | Must be `1.0` for the profile to affect play. With only `humanSLProfile` set, KataGo loads the profile but still chooses its own move |
+| `humanSLChosenMovePiklLambda` | How much utility a human move may lose before it is suppressed. Lower = stronger, less human |
 | `rootPolicyTemperature` | Higher = more varied move selection at root |
 | `chosenMoveTemperature` | Higher = more randomness in final chosen move |
-| `winLossUtilityFactor` | Weight given to winning outcome vs. score margin |
-| `staticScoreUtilityFactor` | Weight given to point margins |
+| `winLossUtilityFactor` | Weight given to winning outcome vs. score margin. Range 0–1; KataGo refuses to start outside it |
+| `staticScoreUtilityFactor` | Weight given to point margins. Range 0–1; KataGo refuses to start outside it |
 | `rootNoiseEnabled` | Injects Dirichlet noise — increases creative unpredictability |
 
 ---
